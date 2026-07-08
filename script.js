@@ -705,7 +705,7 @@ async function buildReportImage(leadName) {
   const data = report.assessment || collectData();
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
-  canvas.height = 1680;
+  canvas.height = 1900;
   const ctx = canvas.getContext("2d");
 
   const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -738,7 +738,7 @@ async function buildReportImage(leadName) {
   drawInfoCard(ctx, 72, 550, 450, "办理周期", report.cycle, report.cycleNote);
   drawInfoCard(ctx, 558, 550, 450, "参考服务费", report.cost, "具体以材料评估和最终服务方案为准");
 
-  drawRoundedRect(ctx, 72, 760, 936, 420, 32);
+  drawRoundedRect(ctx, 72, 760, 936, 380, 32);
   ctx.fillStyle = "rgba(255, 255, 255, 0.055)";
   ctx.fill();
   ctx.strokeStyle = "rgba(55, 227, 140, 0.22)";
@@ -751,11 +751,18 @@ async function buildReportImage(leadName) {
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "500 28px 'Microsoft YaHei', 'PingFang SC', sans-serif";
-  const nextY = wrapCanvasText(ctx, report.summary, 112, 880, 856, 46, 5);
+  wrapCanvasText(ctx, report.summary, 112, 880, 856, 46, 5);
+
+  drawRoundedRect(ctx, 72, 1180, 936, 330, 32);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
   ctx.font = "800 26px 'Microsoft YaHei', 'PingFang SC', sans-serif";
-  ctx.fillText("评估信息", 112, Math.max(nextY + 42, 1110));
+  ctx.fillText("评估信息", 112, 1244);
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
   ctx.font = "500 24px 'Microsoft YaHei', 'PingFang SC', sans-serif";
@@ -764,12 +771,12 @@ async function buildReportImage(leadName) {
     `男方：${data.maleEducation} / 社保${data.maleSocial} / ${formatCompanyForImage(data, "male")}`,
     `生育计划：${formatBirthPlanForImage(data)}`,
   ];
-  let y = Math.max(nextY + 92, 1160);
+  let y = 1296;
   infoLines.forEach((line) => {
     y = wrapCanvasText(ctx, line, 112, y, 856, 36, 2) + 10;
   });
 
-  drawRoundedRect(ctx, 72, 1330, 936, 230, 34);
+  drawRoundedRect(ctx, 72, 1550, 936, 250, 34);
   ctx.fillStyle = "rgba(55, 227, 140, 0.1)";
   ctx.fill();
   ctx.strokeStyle = "rgba(55, 227, 140, 0.36)";
@@ -777,15 +784,15 @@ async function buildReportImage(leadName) {
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "900 34px 'Microsoft YaHei', 'PingFang SC', sans-serif";
-  ctx.fillText("添加老师获取完整解读", 112, 1396);
+  ctx.fillText("添加老师获取完整解读", 112, 1616);
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.76)";
   ctx.font = "500 26px 'Microsoft YaHei', 'PingFang SC', sans-serif";
-  wrapCanvasText(ctx, "把这张报告图片发送给老师，老师可根据你的评估结果继续确认材料、周期和赴港安排。", 112, 1450, 856, 38, 2);
+  wrapCanvasText(ctx, "把这张报告图片发送给老师，老师可根据你的评估结果继续确认材料、周期和赴港安排。", 112, 1670, 856, 38, 2);
 
   ctx.fillStyle = "#37e38c";
   ctx.font = "900 34px 'Microsoft YaHei', 'PingFang SC', sans-serif";
-  ctx.fillText(`老师微信：${advisorWechat}`, 112, 1534);
+  ctx.fillText(`老师微信：${advisorWechat}`, 112, 1776);
 
   return {
     blob: await canvasToBlob(canvas),
