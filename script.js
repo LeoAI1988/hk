@@ -91,6 +91,8 @@ const leadForm = document.querySelector("#leadForm");
 const leadFormWrap = document.querySelector("#leadFormWrap");
 const leadSuccess = document.querySelector("#leadSuccess");
 const leadError = document.querySelector("#leadError");
+const reportImagePreview = document.querySelector("#reportImagePreview");
+const saveReportImageButton = document.querySelector("#saveReportImageButton");
 
 function getCheckedValue(name) {
   const checked = document.querySelector(`input[name="${name}"]:checked`);
@@ -463,9 +465,9 @@ function buildReportContext(data, program) {
       summary:
         "一人申请，全家一起获得香港身份。内地户口和香港身份同时持有。175个国家免签。孩子可以享受香港免费的15年公立教育，以及香港本地生升学通道、80万本科学费补贴，也可以低分入读内地985/211。进可攻退可守，永远有选择，是给孩子最好的礼物。",
       serviceItems: [],
-      ctaTitle: "想知道具体所需材料，身份办理流程？",
+      ctaTitle: "获取老师微信，保存评估报告图片",
       ctaCopy:
-        "留下手机号或微信号，老师会把完整《香港身份价值全解析手册》发给你，并一对一解读。",
+        "复制老师微信后主动添加，把报告图片发给老师，老师即可按你的评估结果解读。",
     };
   }
 
@@ -477,8 +479,8 @@ function buildReportContext(data, program) {
       summary:
         "父母获得身份后就可以随时去香港生宝宝了，公立医院几乎全免费。宝宝在港出生，一步到位获得“香港永久居民身份”。以后不用续签，不用到港，全程在内地生活学习，也能享受本地生升学通道、80万本科学费补贴，低分入读内地985/211。进可攻退可守，是给宝宝最好的见面礼。",
       serviceItems: birthServiceItems,
-      ctaTitle: "想知道具体所需材料，身份办理流程，香港生娃流程？",
-      ctaCopy: "留下手机号或微信号，老师会把完整《赴港生子手册》发给你，并一对一解读。",
+      ctaTitle: "获取老师微信，保存评估报告图片",
+      ctaCopy: "复制老师微信后主动添加，把报告图片发给老师，老师即可按你的评估结果解读。",
     };
   }
 
@@ -486,8 +488,8 @@ function buildReportContext(data, program) {
     summary:
       "家长获得香港身份，宝宝出生后可以一起获得身份。内地户口和香港身份同时持有。孩子可以享受香港免费的15年公立教育，以及香港本地生升学通道、80万本科学费补贴，也可以低分入读内地985/211。进可攻退可守，是给宝宝最好的见面礼。",
     serviceItems: [],
-    ctaTitle: "想知道具体所需材料，身份办理流程？",
-    ctaCopy: "留下手机号或微信号，老师会把完整《赴港生子手册》发给你，并一对一解读。",
+    ctaTitle: "获取老师微信，保存评估报告图片",
+    ctaCopy: "复制老师微信后主动添加，把报告图片发给老师，老师即可按你的评估结果解读。",
   };
 }
 
@@ -507,6 +509,7 @@ function evaluate(data) {
     serviceItems: reportContext.serviceItems,
     ctaTitle: reportContext.ctaTitle,
     ctaCopy: reportContext.ctaCopy,
+    assessment: data,
   };
 }
 
@@ -562,6 +565,12 @@ function openLeadModal() {
   leadFormWrap.hidden = false;
   leadSuccess.hidden = true;
   leadError.textContent = "";
+  leadError.classList.remove("is-success");
+  if (reportImagePreview) {
+    reportImagePreview.hidden = true;
+    reportImagePreview.removeAttribute("src");
+  }
+  document.querySelector("#advisorWechatText").textContent = advisorWechat;
   setTimeout(() => {
     const firstInput = leadModal.querySelector("input[name='leadName']");
     if (firstInput) {
@@ -572,21 +581,6 @@ function openLeadModal() {
 
 function closeLeadModal() {
   leadModal.hidden = true;
-}
-
-function saveLead(formData) {
-  const leads = JSON.parse(localStorage.getItem("hk_birth_leads") || "[]");
-  const payload = {
-    id: `lead_${Date.now()}`,
-    createdAt: new Date().toISOString(),
-    leadName: formData.get("leadName") || "",
-    contactType: formData.get("contactType"),
-    contactValue: formData.get("contactValue"),
-    report: latestReport,
-    assessment: collectData(),
-  };
-  leads.push(payload);
-  localStorage.setItem("hk_birth_leads", JSON.stringify(leads));
 }
 
 async function copyAdvisorWechat() {
@@ -602,6 +596,212 @@ async function copyAdvisorWechat() {
     fallback.remove();
     return success;
   }
+}
+
+function sanitizeFileName(value) {
+  return String(value || "客户")
+    .trim()
+    .replace(/[\\/:*?"<>|]/g, "")
+    .slice(0, 24) || "客户";
+}
+
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 99) {
+  const chars = Array.from(String(text || ""));
+  let line = "";
+  let currentY = y;
+  let lines = 0;
+
+  for (let i = 0; i < chars.length; i += 1) {
+    const testLine = line + chars[i];
+    if (ctx.measureText(testLine).width > maxWidth && line) {
+      lines += 1;
+      if (lines >= maxLines) {
+        ctx.fillText(`${line.slice(0, Math.max(0, line.length - 1))}…`, x, currentY);
+        return currentY + lineHeight;
+      }
+      ctx.fillText(line, x, currentY);
+      line = chars[i];
+      currentY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+
+  if (line) {
+    ctx.fillText(line, x, currentY);
+    currentY += lineHeight;
+  }
+
+  return currentY;
+}
+
+function drawRoundedRect(ctx, x, y, width, height, radius) {
+  const r = Math.min(radius, width / 2, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + width, y, x + width, y + height, r);
+  ctx.arcTo(x + width, y + height, x, y + height, r);
+  ctx.arcTo(x, y + height, x, y, r);
+  ctx.arcTo(x, y, x + width, y, r);
+  ctx.closePath();
+}
+
+function drawInfoCard(ctx, x, y, width, label, value, note) {
+  drawRoundedRect(ctx, x, y, width, 168, 28);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = "#37e38c";
+  ctx.font = "700 26px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+  ctx.fillText(label, x + 34, y + 46);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 34px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+  wrapCanvasText(ctx, value, x + 34, y + 92, width - 68, 38, 2);
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.66)";
+  ctx.font = "500 22px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+  wrapCanvasText(ctx, note, x + 34, y + 136, width - 68, 28, 1);
+}
+
+function formatCompanyForImage(data, person) {
+  const company = data[`${person}Company`];
+  if (company !== "有") {
+    return "无真实经营公司";
+  }
+  return `${data[`${person}Holding`] || "未填持股"} / ${data[`${person}Revenue`] || "未填营收"}`;
+}
+
+function formatBirthPlanForImage(data) {
+  if (data.birthPlan !== "有") {
+    return "暂无赴港生育计划";
+  }
+  const weeks = Number(data.pregnancyWeeks || 0);
+  const weekText = weeks > 0 ? ` / ${weeks}周` : "";
+  return `${data.pregnancyStage || "备孕中"}${weekText}`;
+}
+
+function canvasToBlob(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) {
+        resolve(blob);
+      } else {
+        reject(new Error("生成图片失败"));
+      }
+    }, "image/png", 0.96);
+  });
+}
+
+async function buildReportImage(leadName) {
+  if (!latestReport) {
+    throw new Error("请先完成评估并生成报告");
+  }
+
+  const report = latestReport;
+  const data = report.assessment || collectData();
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1680;
+  const ctx = canvas.getContext("2d");
+
+  const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  bg.addColorStop(0, "#263244");
+  bg.addColorStop(0.48, "#111820");
+  bg.addColorStop(1, "#070a0f");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const glow = ctx.createRadialGradient(930, 160, 20, 930, 160, 430);
+  glow.addColorStop(0, "rgba(55, 227, 140, 0.22)");
+  glow.addColorStop(1, "rgba(55, 227, 140, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, canvas.width, 560);
+
+  ctx.fillStyle = "#37e38c";
+  ctx.font = "900 30px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+  ctx.fillText("PRIVATE ASSESSMENT", 72, 96);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "950 62px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+  ctx.fillText("香港身份路径评估报告", 72, 176);
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+  ctx.font = "500 30px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+  ctx.fillText(`姓名：${leadName}`, 72, 236);
+  ctx.fillText(`生成时间：${new Date().toLocaleDateString("zh-CN")}`, 72, 284);
+
+  drawInfoCard(ctx, 72, 350, 936, "推荐通道", report.route, report.routeReason);
+  drawInfoCard(ctx, 72, 550, 450, "办理周期", report.cycle, report.cycleNote);
+  drawInfoCard(ctx, 558, 550, 450, "参考服务费", report.cost, "具体以材料评估和最终服务方案为准");
+
+  drawRoundedRect(ctx, 72, 760, 936, 420, 32);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.055)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(55, 227, 140, 0.22)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = "#37e38c";
+  ctx.font = "900 30px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+  ctx.fillText("核心结论", 112, 824);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "500 28px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+  const nextY = wrapCanvasText(ctx, report.summary, 112, 880, 856, 46, 5);
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+  ctx.font = "800 26px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+  ctx.fillText("评估信息", 112, Math.max(nextY + 42, 1110));
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+  ctx.font = "500 24px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+  const infoLines = [
+    `女方：${data.femaleEducation} / 社保${data.femaleSocial} / ${formatCompanyForImage(data, "female")}`,
+    `男方：${data.maleEducation} / 社保${data.maleSocial} / ${formatCompanyForImage(data, "male")}`,
+    `生育计划：${formatBirthPlanForImage(data)}`,
+  ];
+  let y = Math.max(nextY + 92, 1160);
+  infoLines.forEach((line) => {
+    y = wrapCanvasText(ctx, line, 112, y, 856, 36, 2) + 10;
+  });
+
+  drawRoundedRect(ctx, 72, 1330, 936, 230, 34);
+  ctx.fillStyle = "rgba(55, 227, 140, 0.1)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(55, 227, 140, 0.36)";
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 34px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+  ctx.fillText("添加老师获取完整解读", 112, 1396);
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.76)";
+  ctx.font = "500 26px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+  wrapCanvasText(ctx, "把这张报告图片发送给老师，老师可根据你的评估结果继续确认材料、周期和赴港安排。", 112, 1450, 856, 38, 2);
+
+  ctx.fillStyle = "#37e38c";
+  ctx.font = "900 34px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+  ctx.fillText(`老师微信：${advisorWechat}`, 112, 1534);
+
+  return {
+    blob: await canvasToBlob(canvas),
+    dataUrl: canvas.toDataURL("image/png", 0.96),
+  };
+}
+
+function downloadBlob(blob, fileName) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 document.querySelectorAll('input[name="femaleCompany"]').forEach((input) => {
@@ -663,23 +863,45 @@ leadModal.addEventListener("click", (event) => {
 leadForm.addEventListener("submit", (event) => {
   event.preventDefault();
   leadError.textContent = "";
+  leadError.classList.remove("is-success");
   const formData = new FormData(leadForm);
-  const contactValue = String(formData.get("contactValue") || "").trim();
+  const leadName = String(formData.get("leadName") || "").trim();
 
-  if (!contactValue) {
-    leadError.textContent = "请填写微信号或手机号";
+  if (!leadName) {
+    leadError.textContent = "请先填写姓名或称呼";
     return;
   }
 
-  if (!formData.get("consent")) {
-    leadError.textContent = "请先勾选同意联系";
+  if (!latestReport) {
+    leadError.textContent = "请先完成评估并生成报告";
     return;
   }
 
-  saveLead(formData);
-  leadForm.reset();
-  leadFormWrap.hidden = true;
-  leadSuccess.hidden = false;
+  (async () => {
+    const originalText = saveReportImageButton.textContent;
+    saveReportImageButton.disabled = true;
+    saveReportImageButton.textContent = "正在生成图片...";
+
+    try {
+      const image = await buildReportImage(leadName);
+      const fileName = `香港身份评估报告-${sanitizeFileName(leadName)}.png`;
+      downloadBlob(image.blob, fileName);
+
+      if (reportImagePreview) {
+        reportImagePreview.src = image.dataUrl;
+        reportImagePreview.hidden = false;
+      }
+
+      await copyAdvisorWechat();
+      leadError.textContent = "报告图片已生成，已尝试保存；如手机未自动保存，可长按下方图片保存。老师微信也已复制。";
+      leadError.classList.add("is-success");
+    } catch (error) {
+      leadError.textContent = error.message || "生成报告图片失败，请稍后重试";
+    } finally {
+      saveReportImageButton.disabled = false;
+      saveReportImageButton.textContent = originalText;
+    }
+  })();
 });
 
 const copyWechatButton = document.querySelector("#copyWechatButton");
@@ -687,10 +909,14 @@ const copyWechatAfterSubmit = document.querySelector("#copyWechatAfterSubmit");
 
 if (copyWechatButton) {
   copyWechatButton.addEventListener("click", async () => {
+    leadError.classList.remove("is-success");
     const copied = await copyAdvisorWechat();
     leadError.textContent = copied
       ? `已复制老师微信：${advisorWechat}`
       : `老师微信：${advisorWechat}`;
+    if (copied) {
+      leadError.classList.add("is-success");
+    }
   });
 }
 

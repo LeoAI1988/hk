@@ -386,14 +386,14 @@
 
             <section class="cta-strip">
               <div>
-                <p class="eyebrow">免费领取</p>
-                <h3 id="ctaTitle">想知道具体所需材料，身份办理流程？</h3>
+                <p class="eyebrow">添加老师</p>
+                <h3 id="ctaTitle">获取老师微信，保存评估报告图片</h3>
                 <p id="ctaCopy">
-                  留下手机号或微信号，老师会把完整《香港身份价值全解析手册》发给你，并一对一解读。
+                  复制老师微信后主动添加，把报告图片发给老师，老师即可按你的评估结果解读。
                 </p>
               </div>
               <button type="button" class="primary-button" id="openLeadModal">
-                领取完整手册
+                获取我的微信号
               </button>
             </section>
           </section>
@@ -407,51 +407,44 @@
           ×
         </button>
         <div id="leadFormWrap">
-          <p class="eyebrow">免费领取</p>
-          <h2 id="leadTitle">完整手册 + 老师解读</h2>
+          <p class="eyebrow">添加老师</p>
+          <h2 id="leadTitle">获取我的微信号</h2>
           <p class="modal-copy">
-            请留下微信号或手机号，老师会主动添加，注意查收完整手册。
+            填写姓名后保存报告图片，复制老师微信后添加，把图片发给老师即可。
           </p>
           <form id="leadForm">
             <label>
-              <span>称呼</span>
-              <input type="text" name="leadName" placeholder="例如：王女士" />
-            </label>
-            <label>
-              <span>联系方式</span>
-              <select name="contactType">
-                <option value="微信号">微信号</option>
-                <option value="手机号">手机号</option>
-              </select>
-            </label>
-            <label>
-              <span>微信号或手机号</span>
+              <span>姓名 / 称呼</span>
               <input
                 type="text"
-                name="contactValue"
-                placeholder="填写后老师主动联系"
-                autocomplete="tel"
+                name="leadName"
+                placeholder="例如：王女士"
+                autocomplete="name"
                 required
               />
             </label>
-            <label class="consent-line">
-              <input type="checkbox" name="consent" required />
-              <span>同意用于发送报告和老师联系，不作其他用途。</span>
-            </label>
+            <div class="wechat-card">
+              <span>老师微信</span>
+              <strong id="advisorWechatText">HK-hifly8082</strong>
+            </div>
             <p class="form-error" id="leadError" role="alert" aria-live="polite"></p>
-            <button type="submit" class="primary-button full-width">提交并领取</button>
-            <button type="button" class="text-button" id="copyWechatButton">
-              也可以直接复制老师微信
+            <button type="button" class="primary-button full-width" id="copyWechatButton">
+              复制老师微信
             </button>
+            <button type="submit" class="secondary-button full-width" id="saveReportImageButton">
+              保存报告图片
+            </button>
+            <img id="reportImagePreview" class="report-preview" alt="评估报告图片预览" hidden />
+            <p class="helper-copy">保存后添加老师微信，把这张报告图片发给老师即可。</p>
           </form>
         </div>
 
         <div class="lead-success" id="leadSuccess" hidden>
           <span class="success-mark">✓</span>
-          <h2>已收到你的信息</h2>
-          <p>老师会根据你的评估结果，发送完整手册并做免费解读。</p>
+          <h2>报告图片已生成</h2>
+          <p>已复制老师微信，添加后把报告图片发给老师即可。</p>
           <button type="button" class="secondary-button full-width" id="copyWechatAfterSubmit">
-            复制老师微信
+            再次复制老师微信
           </button>
         </div>
       </section>

@@ -632,6 +632,10 @@ select option {
   font-weight: 850;
 }
 
+.form-error.is-success {
+  color: var(--green);
+}
+
 .form-actions {
   justify-content: space-between;
   gap: 14px;
@@ -661,6 +665,12 @@ select option {
 
 .primary-button:hover {
   filter: brightness(1.06);
+}
+
+.primary-button:disabled,
+.secondary-button:disabled {
+  cursor: progress;
+  opacity: 0.68;
 }
 
 .secondary-button {
@@ -953,6 +963,45 @@ section.cta-strip > div > p.eyebrow {
   display: grid;
   gap: 14px;
   margin-top: 20px;
+}
+
+.wechat-card {
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid rgba(55, 227, 140, 0.26);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(135deg, rgba(55, 227, 140, 0.12), rgba(255, 255, 255, 0.045)),
+    rgba(5, 7, 11, 0.68);
+}
+
+.wechat-card span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.wechat-card strong {
+  color: var(--green);
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 950;
+  letter-spacing: 0;
+}
+
+.helper-copy {
+  margin: 0;
+  color: var(--muted-soft);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.report-preview {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(0, 0, 0, 0.2);
 }
 
 .consent-line {
