@@ -811,6 +811,31 @@ function downloadBlob(blob, fileName) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function isMobileBrowser() {
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+}
+
+async function shareReportImage(blob, fileName) {
+  if (typeof File !== "function" || typeof navigator.share !== "function") {
+    return false;
+  }
+
+  const file = new File([blob], fileName, { type: "image/png" });
+  const canShareFile =
+    typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+
+  if (!canShareFile) {
+    return false;
+  }
+
+  await navigator.share({
+    files: [file],
+    title: "香港身份评估报告",
+    text: "我的香港身份路径评估报告",
+  });
+  return true;
+}
+
 document.querySelectorAll('input[name="femaleCompany"]').forEach((input) => {
   input.addEventListener("change", () => syncCompanyDetail("female"));
 });
@@ -892,7 +917,6 @@ leadForm.addEventListener("submit", (event) => {
     try {
       const image = await buildReportImage(leadName);
       const fileName = `香港身份评估报告-${sanitizeFileName(leadName)}.png`;
-      downloadBlob(image.blob, fileName);
 
       if (reportImagePreview) {
         reportImagePreview.src = image.dataUrl;
@@ -900,7 +924,22 @@ leadForm.addEventListener("submit", (event) => {
       }
 
       await copyAdvisorWechat();
-      leadError.textContent = "报告图片已生成，已尝试保存；如手机未自动保存，可长按下方图片保存。老师微信也已复制。";
+      let shared = false;
+      try {
+        shared = await shareReportImage(image.blob, fileName);
+      } catch (error) {
+        shared = false;
+      }
+
+      if (!shared && !isMobileBrowser()) {
+        downloadBlob(image.blob, fileName);
+      }
+
+      leadError.textContent = shared
+        ? "已打开系统保存/分享面板，请选择保存图片或发送给微信好友。老师微信也已复制。"
+        : isMobileBrowser()
+          ? "报告图片已生成。当前浏览器不支持一键写入相册，请长按下方图片选择保存图片或保存到相册；老师微信也已复制。"
+          : "报告图片已生成并下载。老师微信也已复制。";
       leadError.classList.add("is-success");
     } catch (error) {
       leadError.textContent = error.message || "生成报告图片失败，请稍后重试";

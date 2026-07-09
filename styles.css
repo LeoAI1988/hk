@@ -999,6 +999,7 @@ section.cta-strip > div > p.eyebrow {
 
 .report-preview {
   width: 100%;
+  display: block;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: rgba(0, 0, 0, 0.2);
