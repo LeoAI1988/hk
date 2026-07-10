@@ -47,7 +47,7 @@ body {
   -webkit-font-smoothing: antialiased;
   background:
     linear-gradient(112deg, rgba(3, 4, 7, 0.98) 0%, rgba(12, 16, 23, 0.82) 48%, rgba(3, 4, 7, 0.98) 100%),
-    url("./assets/hk-assessment-cover-premium.jpg") center / cover fixed no-repeat;
+    url("/hk-assessment-cover-premium.jpg") center / cover fixed no-repeat;
 }
 
 body::before,
@@ -1022,6 +1022,266 @@ section.cta-strip > div > p.eyebrow {
 
 .lead-success {
   text-align: center;
+}
+
+.honeypot {
+  position: absolute !important;
+  left: -10000px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.admin-shell {
+  width: min(1480px, calc(100% - 40px));
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 48px 0 72px;
+  color: var(--ink);
+}
+
+.admin-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.admin-header h1,
+.admin-card h1 {
+  margin: 5px 0 8px;
+  font-size: clamp(28px, 4vw, 46px);
+}
+
+.admin-header p,
+.admin-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.admin-account {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--muted);
+}
+
+.admin-account a {
+  color: var(--green);
+}
+
+.admin-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  background: rgba(12, 18, 25, 0.88);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(16px);
+}
+
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.admin-toolbar form,
+.admin-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-toolbar form {
+  flex: 1;
+  max-width: 640px;
+}
+
+.admin-toolbar input[type="search"] {
+  flex: 1;
+  min-width: 180px;
+  padding: 13px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 12px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.055);
+  font: inherit;
+}
+
+.admin-toolbar-actions span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.admin-table-card {
+  overflow: hidden;
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  min-width: 1120px;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 16px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+  text-align: left;
+  vertical-align: top;
+}
+
+.admin-table th {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.admin-table td {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+}
+
+.admin-table input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+}
+
+.admin-contact-type {
+  display: inline-flex;
+  margin-right: 7px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: var(--green);
+  background: rgba(55, 227, 140, 0.1);
+  font-size: 12px;
+}
+
+.admin-table details {
+  min-width: 72px;
+}
+
+.admin-table summary {
+  color: var(--green);
+  cursor: pointer;
+}
+
+.admin-table details[open] {
+  min-width: 520px;
+}
+
+.admin-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.admin-detail-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-detail-grid span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.admin-detail-grid strong,
+.admin-detail-grid p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.admin-detail-wide {
+  grid-column: 1 / -1;
+}
+
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 18px;
+  color: var(--muted);
+}
+
+.admin-empty,
+.admin-message {
+  padding: 30px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.admin-message {
+  padding: 10px 0;
+  color: var(--green);
+}
+
+.admin-access-denied {
+  display: grid;
+  place-items: center;
+}
+
+.admin-access-denied .admin-card {
+  width: min(620px, 100%);
+  padding: 38px;
+}
+
+.admin-link-button {
+  display: inline-flex;
+  margin-top: 24px;
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .admin-shell {
+    width: min(100% - 24px, 1480px);
+    padding-top: 28px;
+  }
+
+  .admin-header,
+  .admin-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-account,
+  .admin-toolbar-actions {
+    justify-content: space-between;
+  }
+
+  .admin-toolbar form {
+    max-width: none;
+  }
+
+  .admin-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-detail-wide {
+    grid-column: auto;
+  }
 }
 
 .success-mark {

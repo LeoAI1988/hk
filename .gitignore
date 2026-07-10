@@ -1,5 +1,12 @@
 .agents/
 .codex/
 node_modules/
+dist/
+.next/
+.wrangler/
+.env
+.env.local
 *.log
+*.tgz
+*.tsbuildinfo
 .DS_Store
