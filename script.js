@@ -1,6 +1,4 @@
 const totalSteps = 4;
-const advisorWechat = "HK-hifly8082";
-
 const stepTitles = {
   1: "双方学历",
   2: "双方社保",
@@ -89,7 +87,6 @@ const pregnancyWeekHint = document.querySelector("#pregnancyWeekHint");
 const leadModal = document.querySelector("#leadModal");
 const leadForm = document.querySelector("#leadForm");
 const leadFormWrap = document.querySelector("#leadFormWrap");
-const leadSuccess = document.querySelector("#leadSuccess");
 const leadError = document.querySelector("#leadError");
 const reportImagePreview = document.querySelector("#reportImagePreview");
 const saveReportImageButton = document.querySelector("#saveReportImageButton");
@@ -465,9 +462,9 @@ function buildReportContext(data, program) {
       summary:
         "一人申请，全家一起获得香港身份。内地户口和香港身份同时持有。175个国家免签。孩子可以享受香港免费的15年公立教育，以及香港本地生升学通道、80万本科学费补贴，也可以低分入读内地985/211。进可攻退可守，永远有选择，是给孩子最好的礼物。",
       serviceItems: [],
-      ctaTitle: "想知道具体所需材料，身份办理流程？",
+        ctaTitle: "生成带姓名的评估报告图片",
       ctaCopy:
-        "留下手机号或微信号，老师会把完整《香港身份价值全解析手册》发给你，并一对一解读。",
+        "填写姓名后即可生成报告图片，方便保存和分享。",
     };
   }
 
@@ -479,8 +476,8 @@ function buildReportContext(data, program) {
       summary:
         "父母获得身份后就可以随时去香港生宝宝了，公立医院几乎全免费。宝宝在港出生，一步到位获得“香港永久居民身份”。以后不用续签，不用到港，全程在内地生活学习，也能享受本地生升学通道、80万本科学费补贴，低分入读内地985/211。进可攻退可守，是给宝宝最好的见面礼。",
       serviceItems: birthServiceItems,
-      ctaTitle: "想知道具体所需材料，身份办理流程，香港生娃流程？",
-      ctaCopy: "留下手机号或微信号，老师会把完整《赴港生子手册》发给你，并一对一解读。",
+      ctaTitle: "生成带姓名的评估报告图片",
+      ctaCopy: "填写姓名后即可生成报告图片，方便保存和分享。",
     };
   }
 
@@ -488,8 +485,8 @@ function buildReportContext(data, program) {
     summary:
       "家长获得香港身份，宝宝出生后可以一起获得身份。内地户口和香港身份同时持有。孩子可以享受香港免费的15年公立教育，以及香港本地生升学通道、80万本科学费补贴，也可以低分入读内地985/211。进可攻退可守，是给宝宝最好的见面礼。",
     serviceItems: [],
-    ctaTitle: "想知道具体所需材料，身份办理流程？",
-    ctaCopy: "留下手机号或微信号，老师会把完整《赴港生子手册》发给你，并一对一解读。",
+    ctaTitle: "生成带姓名的评估报告图片",
+    ctaCopy: "填写姓名后即可生成报告图片，方便保存和分享。",
   };
 }
 
@@ -563,14 +560,12 @@ function restartAssessment() {
 function openLeadModal() {
   leadModal.hidden = false;
   leadFormWrap.hidden = false;
-  leadSuccess.hidden = true;
   leadError.textContent = "";
   leadError.classList.remove("is-success");
   if (reportImagePreview) {
     reportImagePreview.hidden = true;
     reportImagePreview.removeAttribute("src");
   }
-  document.querySelector("#advisorWechatText").textContent = advisorWechat;
   setTimeout(() => {
     const firstInput = leadModal.querySelector("input[name='leadName']");
     if (firstInput) {
@@ -581,21 +576,6 @@ function openLeadModal() {
 
 function closeLeadModal() {
   leadModal.hidden = true;
-}
-
-async function copyAdvisorWechat() {
-  try {
-    await navigator.clipboard.writeText(advisorWechat);
-    return true;
-  } catch (error) {
-    const fallback = document.createElement("textarea");
-    fallback.value = advisorWechat;
-    document.body.appendChild(fallback);
-    fallback.select();
-    const success = document.execCommand("copy");
-    fallback.remove();
-    return success;
-  }
 }
 
 function sanitizeFileName(value) {
@@ -784,15 +764,11 @@ async function buildReportImage(leadName) {
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "900 34px 'Microsoft YaHei', 'PingFang SC', sans-serif";
-  ctx.fillText("添加老师获取完整解读", 112, 1616);
+  ctx.fillText("保存报告图片", 112, 1616);
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.76)";
   ctx.font = "500 26px 'Microsoft YaHei', 'PingFang SC', sans-serif";
-  wrapCanvasText(ctx, "把这张报告图片发送给老师，老师可根据你的评估结果继续确认材料、周期和赴港安排。", 112, 1670, 856, 38, 2);
-
-  ctx.fillStyle = "#37e38c";
-  ctx.font = "900 34px 'Microsoft YaHei', 'PingFang SC', sans-serif";
-  ctx.fillText(`老师微信：${advisorWechat}`, 112, 1776);
+  wrapCanvasText(ctx, "请保存这份报告图片，方便随时查看。评估结果仅供前期参考，具体以材料核验和政策要求为准。", 112, 1670, 856, 38, 3);
 
   return {
     blob: await canvasToBlob(canvas),
@@ -923,7 +899,6 @@ leadForm.addEventListener("submit", (event) => {
         reportImagePreview.hidden = false;
       }
 
-      await copyAdvisorWechat();
       let shared = false;
       try {
         shared = await shareReportImage(image.blob, fileName);
@@ -936,10 +911,10 @@ leadForm.addEventListener("submit", (event) => {
       }
 
       leadError.textContent = shared
-        ? "已打开系统保存/分享面板，请选择保存图片或发送给微信好友。老师微信也已复制。"
+        ? "已打开系统保存/分享面板，请选择保存图片或通过系统分享发送。"
         : isMobileBrowser()
-          ? "报告图片已生成。当前浏览器不支持一键写入相册，请长按下方图片选择保存图片或保存到相册；老师微信也已复制。"
-          : "报告图片已生成并下载。老师微信也已复制。";
+          ? "报告图片已生成。当前浏览器不支持一键写入相册，请长按下方图片选择保存图片或保存到相册。"
+          : "报告图片已生成并下载。";
       leadError.classList.add("is-success");
     } catch (error) {
       leadError.textContent = error.message || "生成报告图片失败，请稍后重试";
@@ -949,29 +924,6 @@ leadForm.addEventListener("submit", (event) => {
     }
   })();
 });
-
-const copyWechatButton = document.querySelector("#copyWechatButton");
-const copyWechatAfterSubmit = document.querySelector("#copyWechatAfterSubmit");
-
-if (copyWechatButton) {
-  copyWechatButton.addEventListener("click", async () => {
-    leadError.classList.remove("is-success");
-    const copied = await copyAdvisorWechat();
-    leadError.textContent = copied
-      ? `已复制老师微信：${advisorWechat}`
-      : `老师微信：${advisorWechat}`;
-    if (copied) {
-      leadError.classList.add("is-success");
-    }
-  });
-}
-
-if (copyWechatAfterSubmit) {
-  copyWechatAfterSubmit.addEventListener("click", async () => {
-    const copied = await copyAdvisorWechat();
-    copyWechatAfterSubmit.textContent = copied ? "已复制老师微信" : `老师微信：${advisorWechat}`;
-  });
-}
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !leadModal.hidden) {

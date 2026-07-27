@@ -386,14 +386,12 @@
 
             <section class="cta-strip">
               <div>
-                <p class="eyebrow">免费领取</p>
-                <h3 id="ctaTitle">想知道具体所需材料，身份办理流程？</h3>
-                <p id="ctaCopy">
-                  留下手机号或微信号，老师会把完整《香港身份价值全解析手册》发给你，并一对一解读。
-                </p>
+                <p class="eyebrow">生成报告</p>
+                <h3 id="ctaTitle">生成带姓名的评估报告图片</h3>
+                <p id="ctaCopy">填写姓名后即可生成报告图片，方便保存和分享。</p>
               </div>
               <button type="button" class="primary-button" id="openLeadModal">
-                领取完整手册
+                生成报告图片
               </button>
             </section>
           </section>
@@ -407,11 +405,9 @@
           ×
         </button>
         <div id="leadFormWrap">
-          <p class="eyebrow">免费领取</p>
-          <h2 id="leadTitle">完整手册 + 老师解读</h2>
-          <p class="modal-copy">
-            填写姓名并生成报告图片，复制老师微信后添加，把图片发给老师即可。
-          </p>
+          <p class="eyebrow">生成报告</p>
+          <h2 id="leadTitle">生成带姓名的报告图片</h2>
+          <p class="modal-copy">填写姓名，即可生成可保存和分享的评估报告图片。</p>
           <form id="leadForm">
             <label>
               <span>姓名 / 称呼</span>
@@ -423,15 +419,8 @@
                 required
               />
             </label>
-            <div class="wechat-card">
-              <span>老师微信</span>
-              <strong id="advisorWechatText">HK-hifly8082</strong>
-            </div>
             <p class="form-error" id="leadError" role="alert" aria-live="polite"></p>
-            <button type="button" class="primary-button full-width" id="copyWechatButton">
-              复制老师微信
-            </button>
-            <button type="submit" class="secondary-button full-width" id="saveReportImageButton">
+            <button type="submit" class="primary-button full-width" id="saveReportImageButton">
               保存/分享报告图片
             </button>
             <img id="reportImagePreview" class="report-preview" alt="评估报告图片预览" hidden />
@@ -439,14 +428,6 @@
           </form>
         </div>
 
-        <div class="lead-success" id="leadSuccess" hidden>
-          <span class="success-mark">✓</span>
-          <h2>报告图片已生成</h2>
-          <p>已复制老师微信，添加后把报告图片发给老师即可。</p>
-          <button type="button" class="secondary-button full-width" id="copyWechatAfterSubmit">
-            再次复制老师微信
-          </button>
-        </div>
       </section>
     </div>
 
